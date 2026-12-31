@@ -1,0 +1,50 @@
+<!-- wp:template-part {"slug":"winter-header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"hw-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group hw-main">
+	<!-- wp:group {"align":"wide","layout":{"type":"default"}} -->
+	<div class="wp-block-group alignwide">
+		<!-- wp:query {"queryId":2,"query":{"perPage":11,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":true}} -->
+		<div class="wp-block-query">
+			<!-- wp:post-template {"className":"hw-post-list"} -->
+				<!-- wp:group {"tagName":"article","className":"hw-post-card","layout":{"type":"default"}} -->
+				<article class="wp-block-group hw-post-card">
+					<!-- wp:group {"layout":{"type":"default"}} -->
+					<div class="wp-block-group">
+						<!-- wp:post-featured-image {"isLink":true,"className":"hw-card-thumb"} /-->
+						<!-- wp:group {"className":"hw-card-meta","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+						<div class="wp-block-group hw-card-meta">
+							<!-- wp:post-terms {"term":"category","className":"hw-card-cats"} /-->
+							<!-- wp:post-date {"format":"Y.m.d"} /-->
+						</div>
+						<!-- /wp:group -->
+						<!-- wp:post-title {"isLink":true,"level":2,"className":"hw-card-title"} /-->
+						<!-- wp:post-excerpt {"excerptLength":78,"className":"hw-card-excerpt"} /-->
+					</div>
+					<!-- /wp:group -->
+
+					<!-- wp:group {"className":"hw-card-footer","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+					<div class="wp-block-group hw-card-footer">
+						<!-- wp:haoyu-winter/reading-meta /-->
+						<!-- wp:paragraph {"className":"hw-card-readmore"} -->
+						<p class="hw-card-readmore">阅读全文 →</p>
+						<!-- /wp:paragraph -->
+					</div>
+					<!-- /wp:group -->
+				</article>
+				<!-- /wp:group -->
+			<!-- /wp:post-template -->
+
+			<!-- wp:query-pagination {"className":"hw-pagination","layout":{"type":"flex","justifyContent":"center","flexWrap":"wrap"}} -->
+				<!-- wp:query-pagination-previous {"label":"← 上一页"} /-->
+				<!-- wp:query-pagination-numbers /-->
+				<!-- wp:query-pagination-next {"label":"下一页 →"} /-->
+			<!-- /wp:query-pagination -->
+		</div>
+		<!-- /wp:query -->
+	</div>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"winter-footer","tagName":"footer"} /-->

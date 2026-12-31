@@ -1,0 +1,311 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": true,
+		"color": {
+			"defaultDuotone": false,
+			"defaultGradients": false,
+			"defaultPalette": false,
+			"palette": [
+				{
+					"name": "雪幕底色 (Canvas)",
+					"slug": "base",
+					"color": "var(--hw-bg)"
+				},
+				{
+					"name": "冰晶玻璃 (Surface)",
+					"slug": "surface",
+					"color": "var(--hw-surface)"
+				},
+				{
+					"name": "深冬墨色 (Ink)",
+					"slug": "contrast",
+					"color": "var(--hw-text)"
+				},
+				{
+					"name": "雾凇灰蓝 (Muted)",
+					"slug": "muted",
+					"color": "var(--hw-text-muted)"
+				},
+				{
+					"name": "冰川蓝 (Glacier)",
+					"slug": "accent-1",
+					"color": "var(--hw-accent)"
+				},
+				{
+					"name": "极光青 (Aurora Cyan)",
+					"slug": "accent-2",
+					"color": "var(--hw-aurora-cyan)"
+				},
+				{
+					"name": "霜雪紫 (Frost Violet)",
+					"slug": "accent-3",
+					"color": "var(--hw-aurora-violet)"
+				},
+				{
+					"name": "暖炉琥珀 (Hearth Amber)",
+					"slug": "accent-4",
+					"color": "var(--hw-hearth)"
+				},
+				{
+					"name": "冰裂描边 (Border)",
+					"slug": "accent-5",
+					"color": "var(--hw-border)"
+				}
+			],
+			"gradients": [
+				{
+					"name": "冬夜极光 (Winter Aurora)",
+					"slug": "winter-aurora",
+					"gradient": "linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(129, 140, 248, 0.18) 52%, rgba(45, 212, 191, 0.16) 100%)"
+				},
+				{
+					"name": "晴雪冰晶 (Snowlight Frost)",
+					"slug": "snowlight-frost",
+					"gradient": "linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(224, 242, 254, 0.6) 100%)"
+				},
+				{
+					"name": "冰川渐层 (Glacier Mist)",
+					"slug": "glacier-mist",
+					"gradient": "linear-gradient(90deg, #38bdf8 0%, #6366f1 55%, #2dd4bf 100%)"
+				}
+			]
+		},
+		"layout": {
+			"contentSize": "760px",
+			"wideSize": "1140px"
+		},
+		"spacing": {
+			"units": [ "px", "em", "rem", "vh", "vw", "%" ],
+			"spacingSizes": [
+				{ "name": "XS", "slug": "20", "size": "0.5rem" },
+				{ "name": "S", "slug": "30", "size": "1rem" },
+				{ "name": "M", "slug": "40", "size": "1.5rem" },
+				{ "name": "L", "slug": "50", "size": "2.25rem" },
+				{ "name": "XL", "slug": "60", "size": "3.25rem" },
+				{ "name": "2XL", "slug": "70", "size": "4.5rem" }
+			]
+		},
+		"typography": {
+			"fluid": true,
+			"fontFamilies": [
+				{
+					"name": "冬日正文无衬线 (Winter Sans)",
+					"slug": "winter-sans",
+					"fontFamily": "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", \"Inter\", \"Segoe UI\", sans-serif"
+				},
+				{
+					"name": "雪国书卷衬线 (Winter Serif)",
+					"slug": "winter-serif",
+					"fontFamily": "\"Songti SC\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", \"STSong\", Georgia, serif"
+				},
+				{
+					"name": "代码等宽 (Winter Mono)",
+					"slug": "winter-mono",
+					"fontFamily": "\"JetBrains Mono\", \"SF Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+				}
+			],
+			"fontSizes": [
+				{ "name": "小号", "slug": "small", "size": "0.875rem", "fluid": false },
+				{ "name": "正文", "slug": "medium", "size": "1.05rem", "fluid": { "min": "0.975rem", "max": "1.0625rem" } },
+				{ "name": "大号", "slug": "large", "size": "1.35rem", "fluid": { "min": "1.15rem", "max": "1.35rem" } },
+				{ "name": "特大", "slug": "x-large", "size": "1.85rem", "fluid": { "min": "1.45rem", "max": "1.95rem" } },
+				{ "name": "主标题", "slug": "xx-large", "size": "2.65rem", "fluid": { "min": "1.85rem", "max": "2.75rem" } }
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--hw-bg)",
+			"text": "var(--hw-text)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--winter-sans)",
+			"fontSize": "var(--wp--preset--font-size--medium)",
+			"lineHeight": "1.82"
+		},
+		"spacing": {
+			"blockGap": "1.4rem",
+			"padding": {
+				"top": "0px",
+				"right": "clamp(1rem, 3.2vw, 2.25rem)",
+				"bottom": "0px",
+				"left": "clamp(1rem, 3.2vw, 2.25rem)"
+			}
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var(--hw-accent)"
+				},
+				":hover": {
+					"color": {
+						"text": "var(--hw-accent-hover)"
+					}
+				},
+				"typography": {
+					"textDecoration": "none"
+				}
+			},
+			"heading": {
+				"color": {
+					"text": "var(--hw-text)"
+				},
+				"typography": {
+					"fontWeight": "650",
+					"lineHeight": "1.35",
+					"letterSpacing": "-0.015em"
+				}
+			},
+			"button": {
+				"color": {
+					"background": "var(--hw-accent)",
+					"text": "#ffffff"
+				},
+				"border": {
+					"radius": "999px"
+				},
+				"spacing": {
+					"padding": {
+						"top": "0.6rem",
+						"right": "1.25rem",
+						"bottom": "0.6rem",
+						"left": "1.25rem"
+					}
+				},
+				":hover": {
+					"color": {
+						"background": "var(--hw-accent-hover)",
+						"text": "#ffffff"
+					}
+				}
+			}
+		},
+		"blocks": {
+			"core/site-title": {
+				"typography": {
+					"fontWeight": "700",
+					"letterSpacing": "-0.02em"
+				},
+				"elements": {
+					"link": {
+						"color": {
+							"text": "var(--hw-text)"
+						}
+					}
+				}
+			},
+			"core/site-tagline": {
+				"color": {
+					"text": "var(--hw-text-muted)"
+				},
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--small)"
+				}
+			},
+			"core/post-title": {
+				"typography": {
+					"fontWeight": "680",
+					"lineHeight": "1.36"
+				},
+				"elements": {
+					"link": {
+						"color": {
+							"text": "var(--hw-text)"
+						},
+						":hover": {
+							"color": {
+								"text": "var(--hw-accent)"
+							}
+						}
+					}
+				}
+			},
+			"core/post-date": {
+				"color": {
+					"text": "var(--hw-text-muted)"
+				},
+				"typography": {
+					"fontSize": "0.84rem",
+					"fontFamily": "var(--wp--preset--font-family--winter-mono)"
+				}
+			},
+			"core/post-excerpt": {
+				"color": {
+					"text": "var(--hw-text-secondary)"
+				},
+				"typography": {
+					"fontSize": "0.96rem",
+					"lineHeight": "1.75"
+				}
+			},
+			"core/quote": {
+				"border": {
+					"left": {
+						"color": "var(--hw-accent)",
+						"style": "solid",
+						"width": "3px"
+					},
+					"radius": "0 14px 14px 0"
+				},
+				"color": {
+					"background": "var(--hw-quote-bg)",
+					"text": "var(--hw-text-secondary)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "1.1rem",
+						"right": "1.4rem",
+						"bottom": "1.1rem",
+						"left": "1.4rem"
+					}
+				}
+			},
+			"core/code": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--winter-mono)",
+					"fontSize": "0.88rem",
+					"lineHeight": "1.65"
+				},
+				"border": {
+					"radius": "14px",
+					"color": "var(--hw-border)",
+					"width": "1px",
+					"style": "solid"
+				},
+				"color": {
+					"background": "var(--hw-code-bg)",
+					"text": "var(--hw-code-text)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "1.1rem",
+						"right": "1.3rem",
+						"bottom": "1.1rem",
+						"left": "1.3rem"
+					}
+				}
+			},
+			"core/separator": {
+				"color": {
+					"background": "var(--hw-border)",
+					"text": "var(--hw-border)"
+				}
+			}
+		}
+	},
+	"templateParts": [
+		{
+			"name": "winter-header",
+			"title": "冬日雪境 · 页眉",
+			"area": "header"
+		},
+		{
+			"name": "winter-footer",
+			"title": "冬日雪境 · 页脚",
+			"area": "footer"
+		}
+	]
+}

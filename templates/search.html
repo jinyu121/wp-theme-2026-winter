@@ -1,0 +1,57 @@
+<!-- wp:template-part {"slug":"winter-header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"hw-main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group hw-main">
+	<!-- wp:group {"align":"wide","className":"hw-archive-header is-style-aurora-panel","layout":{"type":"default"}} -->
+	<div class="wp-block-group alignwide hw-archive-header is-style-aurora-panel">
+		<!-- wp:query-title {"type":"search","level":1} /-->
+		<!-- wp:search {"label":"搜索文章","showLabel":false,"placeholder":"换个关键词试试…","buttonText":"搜索","buttonPosition":"button-inside","buttonUseIcon":true,"className":"hw-search-bar"} /-->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"align":"wide","layout":{"type":"default"}} -->
+	<div class="wp-block-group alignwide">
+		<!-- wp:query {"queryId":4,"query":{"perPage":12,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":true}} -->
+		<div class="wp-block-query">
+			<!-- wp:post-template {"className":"hw-post-list"} -->
+				<!-- wp:group {"tagName":"article","className":"hw-post-card","layout":{"type":"default"}} -->
+				<article class="wp-block-group hw-post-card">
+					<!-- wp:group {"layout":{"type":"default"}} -->
+					<div class="wp-block-group">
+						<!-- wp:group {"className":"hw-card-meta","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+						<div class="wp-block-group hw-card-meta">
+							<!-- wp:post-terms {"term":"category","className":"hw-card-cats"} /-->
+							<!-- wp:post-date {"format":"Y.m.d"} /-->
+						</div>
+						<!-- /wp:group -->
+						<!-- wp:post-title {"isLink":true,"level":2,"className":"hw-card-title"} /-->
+						<!-- wp:post-excerpt {"excerptLength":72,"className":"hw-card-excerpt"} /-->
+					</div>
+					<!-- /wp:group -->
+				</article>
+				<!-- /wp:group -->
+			<!-- /wp:post-template -->
+
+			<!-- wp:query-no-results -->
+				<!-- wp:group {"className":"is-style-frost-card","layout":{"type":"constrained"}} -->
+				<div class="wp-block-group is-style-frost-card">
+					<!-- wp:paragraph -->
+					<p>雪地里没找到相关脚印，换个词再搜搜看吧。</p>
+					<!-- /wp:paragraph -->
+				</div>
+				<!-- /wp:group -->
+			<!-- /wp:query-no-results -->
+
+			<!-- wp:query-pagination {"className":"hw-pagination","layout":{"type":"flex","justifyContent":"center","flexWrap":"wrap"}} -->
+				<!-- wp:query-pagination-previous {"label":"← 上一页"} /-->
+				<!-- wp:query-pagination-numbers /-->
+				<!-- wp:query-pagination-next {"label":"下一页 →"} /-->
+			<!-- /wp:query-pagination -->
+		</div>
+		<!-- /wp:query -->
+	</div>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"winter-footer","tagName":"footer"} /-->
