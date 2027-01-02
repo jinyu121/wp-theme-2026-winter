@@ -393,12 +393,203 @@
 
 	function initRandomSnowcaps() {
 		var cards = document.querySelectorAll(
-			'.hw-post-card, .hw-article-header, .hw-article-sheet, .hw-archive-header, .hw-comments-wrap, .hw-footer-card, .hw-404-card, .is-style-frost-card'
+			'.hw-post-card, .hw-article-header, .hw-article-sheet, .hw-toc-card, .hw-archive-header, .hw-comments-wrap, .hw-footer-card, .hw-404-card, .is-style-frost-card'
 		);
 		cards.forEach(function (card) {
 			card.style.setProperty('--hw-snowcap-img', generateSnowcapSvg());
 			card.style.setProperty('--hw-snowcap-h', (14 + Math.floor(Math.random() * 6)) + 'px');
 		});
+	}
+
+	/* =========================================================================
+	 * 7. Collapsible Desktop Article TOC & ScrollSpy
+	 * ========================================================================= */
+	function initArticleToc() {
+		var aside = document.getElementById('hw-toc-aside');
+		if (!aside) return;
+
+		var closeBtn = document.getElementById('hw-toc-close');
+		var reopenBtn = document.getElementById('hw-toc-reopen');
+		var backdrop = document.getElementById('hw-toc-backdrop');
+		var tocNav = aside.querySelector('.hw-toc-nav');
+		var links = Array.prototype.slice.call(aside.querySelectorAll('.hw-toc-link'));
+		var desktopMQ = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+
+		function isDesktop() {
+			return desktopMQ ? desktopMQ.matches : window.innerWidth >= 1024;
+		}
+
+		function syncAria() {
+			if (isDesktop()) {
+				var isOpen = root.dataset.toc !== 'closed';
+				if (closeBtn) closeBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+				if (reopenBtn) reopenBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+			} else {
+				var mobileOpen = aside.classList.contains('is-mobile-open');
+				if (closeBtn) closeBtn.setAttribute('aria-expanded', mobileOpen ? 'true' : 'false');
+				if (reopenBtn) reopenBtn.setAttribute('aria-expanded', mobileOpen ? 'true' : 'false');
+			}
+		}
+
+		function setDesktopOpen(open) {
+			root.dataset.toc = open ? 'open' : 'closed';
+			try {
+				localStorage.setItem('hw-toc', open ? 'open' : 'closed');
+			} catch (e) {}
+			syncAria();
+		}
+
+		function setMobileOpen(open) {
+			aside.classList.toggle('is-mobile-open', open);
+			syncAria();
+		}
+
+		// Enable smooth horizontal glide after initial layout paint (zero initial-load jump)
+		window.requestAnimationFrame(function () {
+			window.requestAnimationFrame(function () {
+				root.classList.add('hw-toc-animated');
+			});
+		});
+
+		syncAria();
+
+		if (closeBtn) {
+			closeBtn.addEventListener('click', function () {
+				if (isDesktop()) {
+					setDesktopOpen(false);
+				} else {
+					setMobileOpen(false);
+				}
+			});
+		}
+
+		if (reopenBtn) {
+			reopenBtn.addEventListener('click', function () {
+				if (isDesktop()) {
+					setDesktopOpen(true);
+				} else {
+					setMobileOpen(!aside.classList.contains('is-mobile-open'));
+				}
+			});
+		}
+
+		if (backdrop) {
+			backdrop.addEventListener('click', function () {
+				setMobileOpen(false);
+			});
+		}
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && aside.classList.contains('is-mobile-open')) {
+				setMobileOpen(false);
+			}
+		});
+
+		if (desktopMQ) {
+			var onBpChange = function () {
+				if (isDesktop()) {
+					aside.classList.remove('is-mobile-open');
+				}
+				syncAria();
+			};
+			if (desktopMQ.addEventListener) {
+				desktopMQ.addEventListener('change', onBpChange);
+			} else if (desktopMQ.addListener) {
+				desktopMQ.addListener(onBpChange);
+			}
+		}
+
+		// Collect heading targets inside article content
+		var items = [];
+		links.forEach(function (link) {
+			var id = link.getAttribute('data-toc-id');
+			if (!id) return;
+			var target = document.getElementById(id);
+			if (target) {
+				items.push({ id: id, link: link, target: target });
+			}
+		});
+
+		if (!items.length) return;
+
+		var activeId = null;
+		var clickLockUntil = 0;
+
+		function setActive(id, scrollNavIntoView) {
+			if (!id || id === activeId) return;
+			activeId = id;
+			var activeLink = null;
+			for (var i = 0; i < items.length; i++) {
+				var match = items[i].id === id;
+				items[i].link.classList.toggle('is-active', match);
+				if (match) activeLink = items[i].link;
+			}
+			if (scrollNavIntoView && activeLink && tocNav && tocNav.scrollHeight > tocNav.clientHeight) {
+				var linkTop = activeLink.offsetTop;
+				var linkBottom = linkTop + activeLink.offsetHeight;
+				var viewTop = tocNav.scrollTop;
+				var viewBottom = viewTop + tocNav.clientHeight;
+				if (linkTop < viewTop + 24) {
+					tocNav.scrollTop = Math.max(0, linkTop - 24);
+				} else if (linkBottom > viewBottom - 24) {
+					tocNav.scrollTop = linkBottom - tocNav.clientHeight + 24;
+				}
+			}
+		}
+
+		links.forEach(function (link) {
+			link.addEventListener('click', function () {
+				var id = link.getAttribute('data-toc-id');
+				if (id) {
+					clickLockUntil = Date.now() + 650;
+					setActive(id, false);
+				}
+				if (!isDesktop()) {
+					setMobileOpen(false);
+				}
+			});
+		});
+
+		var spyRaf = null;
+		function updateSpy() {
+			spyRaf = null;
+			if (Date.now() < clickLockUntil) return;
+
+			var offset = 80;
+			var current = items[0].id;
+
+			// If scrolled to the very bottom, activate the last visible heading
+			var nearBottom = (window.innerHeight + (window.scrollY || document.documentElement.scrollTop || 0))
+				>= (document.documentElement.scrollHeight - 24);
+			if (nearBottom) {
+				for (var j = items.length - 1; j >= 0; j--) {
+					if (items[j].target.getBoundingClientRect().top < window.innerHeight) {
+						current = items[j].id;
+						break;
+					}
+				}
+				setActive(current, true);
+				return;
+			}
+
+			for (var i = 0; i < items.length; i++) {
+				var rect = items[i].target.getBoundingClientRect();
+				if (rect.top <= offset) {
+					current = items[i].id;
+				} else {
+					break;
+				}
+			}
+			setActive(current, true);
+		}
+
+		window.addEventListener('scroll', function () {
+			if (!spyRaf) {
+				spyRaf = window.requestAnimationFrame(updateSpy);
+			}
+		}, { passive: true });
+
+		updateSpy();
 	}
 
 	function boot() {
@@ -408,6 +599,7 @@
 		initScrollUX();
 		initHeaderSearch();
 		initRandomSnowcaps();
+		initArticleToc();
 	}
 
 	if (document.readyState === 'loading') {

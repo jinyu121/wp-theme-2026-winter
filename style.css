@@ -4,7 +4,7 @@ Theme URI: https://haoyu.love
 Description: 基于 Twenty Twenty-Five 的冬日极光与冰霜玻璃 FSE 子主题，支持随系统自动切换亮色（晴雪白昼）/深色（极光雪夜），内置交互飘雪、动态区块、自定义区块样式与阅读体验优化。
 Author: jinyu121
 Template: twentytwentyfive
-Version: 1.0.25
+Version: 1.0.26
 Text Domain: twentytwentyfive-winter
 */
 
@@ -680,6 +680,7 @@ body {
 .hw-post-card,
 .hw-article-header,
 .hw-article-sheet,
+.hw-toc-card,
 .hw-archive-header,
 .hw-comments-wrap,
 .hw-footer-card,
@@ -692,6 +693,7 @@ body {
 .hw-post-card::after,
 .hw-article-header::after,
 .hw-article-sheet::after,
+.hw-toc-card::after,
 .hw-archive-header::after,
 .hw-comments-wrap::after,
 .hw-footer-card::after,
@@ -1101,8 +1103,378 @@ body {
 }
 
 /* ==========================================================================
-   7. Single Post & Page Reading Sheet
+   7. Single Post & Page Reading Sheet + Desktop Collapsible TOC
    ========================================================================== */
+.hw-single-layout {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.hw-single-main {
+	box-sizing: border-box;
+	width: min(840px, 100%);
+	margin-left: max(0px, calc((100% - 840px) / 2));
+	margin-right: auto;
+}
+
+:root.hw-toc-animated .hw-single-main {
+	transition:
+		margin-left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+		width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-toc-aside {
+	margin-top: 0 !important;
+	margin-block-start: 0 !important;
+}
+
+.hw-toc-backdrop {
+	display: none;
+}
+
+.hw-toc-card {
+	box-sizing: border-box;
+	width: 100%;
+	background: var(--hw-surface);
+	backdrop-filter: blur(20px) saturate(160%);
+	-webkit-backdrop-filter: blur(20px) saturate(160%);
+	border: 1px solid var(--hw-border);
+	border-radius: var(--hw-radius-md);
+	box-shadow: var(--hw-shadow-sm), inset 0 1px 0 var(--hw-specular);
+	padding: 1.25rem 0.9rem 0.95rem 1rem;
+}
+
+.hw-toc-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding-bottom: 0.72rem;
+	margin-bottom: 0.65rem;
+	border-bottom: 1px solid var(--hw-border);
+}
+
+.hw-toc-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.42rem;
+	font-size: 0.87rem;
+	font-weight: 680;
+	color: var(--hw-text);
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+
+.hw-toc-icon {
+	color: var(--hw-accent);
+	flex-shrink: 0;
+}
+
+.hw-toc-close {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.24rem 0.58rem;
+	border-radius: 999px;
+	border: 1px solid var(--hw-border);
+	background: var(--hw-bg-elevated);
+	color: var(--hw-text-muted);
+	font-family: inherit;
+	font-size: 0.74rem;
+	font-weight: 560;
+	line-height: 1.2;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.hw-toc-close:hover {
+	border-color: var(--hw-border-strong);
+	color: var(--hw-accent);
+	background: var(--hw-accent-soft);
+}
+
+.hw-toc-nav {
+	max-height: calc(100vh - 8rem);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-right: 0.2rem;
+	scrollbar-width: thin;
+	scrollbar-color: var(--hw-border-strong) transparent;
+}
+
+.hw-toc-nav::-webkit-scrollbar {
+	width: 4px;
+}
+
+.hw-toc-nav::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.hw-toc-nav::-webkit-scrollbar-thumb {
+	background: var(--hw-border);
+	border-radius: 999px;
+}
+
+.hw-toc-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-left: 2px solid var(--hw-border);
+	margin-left: 0.18rem;
+}
+
+.hw-toc-item {
+	margin: 0;
+	padding: 0;
+}
+
+.hw-toc-link {
+	position: relative;
+	display: block;
+	margin-left: -2px;
+	padding: 0.36rem 0.6rem 0.36rem 0.82rem;
+	border-left: 2px solid transparent;
+	border-radius: 0 10px 10px 0;
+	text-decoration: none;
+	line-height: 1.44;
+	overflow-wrap: break-word;
+	transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.hw-toc-depth-0 .hw-toc-link {
+	font-size: 0.845rem;
+	font-weight: 560;
+	color: var(--hw-text);
+	padding-left: 0.82rem;
+}
+
+.hw-toc-depth-1 .hw-toc-link {
+	font-size: 0.81rem;
+	font-weight: 460;
+	color: var(--hw-text-secondary);
+	padding-left: 1.42rem;
+}
+
+.hw-toc-depth-2 .hw-toc-link {
+	font-size: 0.775rem;
+	font-weight: 430;
+	color: var(--hw-text-muted);
+	padding-left: 2.02rem;
+}
+
+.hw-toc-link:hover {
+	color: var(--hw-accent);
+	background: var(--hw-accent-soft);
+}
+
+.hw-toc-link.is-active {
+	color: var(--hw-accent);
+	font-weight: 620;
+	background: var(--hw-accent-soft);
+	border-left-color: var(--hw-accent);
+}
+
+.hw-toc-reopen {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	height: 38px;
+	padding: 0 0.88rem;
+	border-radius: 999px;
+	border: 1px solid var(--hw-border);
+	background: var(--hw-surface-strong);
+	backdrop-filter: blur(18px) saturate(160%);
+	-webkit-backdrop-filter: blur(18px) saturate(160%);
+	color: var(--hw-text-secondary);
+	font-family: inherit;
+	font-size: 0.82rem;
+	font-weight: 600;
+	box-shadow: var(--hw-shadow-sm), inset 0 1px 0 var(--hw-specular);
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		opacity 0.24s ease,
+		transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0.24s ease,
+		border-color 0.2s ease,
+		color 0.2s ease,
+		background-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.hw-toc-reopen:hover {
+	border-color: var(--hw-border-strong);
+	color: var(--hw-accent);
+	background: var(--hw-surface-hover);
+	box-shadow: var(--hw-shadow-md), inset 0 1px 0 var(--hw-specular);
+}
+
+@media (min-width: 1024px) {
+	.hw-single-layout {
+		--hw-toc-w: clamp(224px, calc(100% - 864px), 276px);
+		--hw-toc-gap: 24px;
+	}
+
+	:root:not([data-toc="closed"]) body.hw-has-toc .hw-single-main {
+		width: min(840px, calc(100% - var(--hw-toc-w) - var(--hw-toc-gap)));
+		margin-left: 0;
+	}
+
+	.hw-toc-aside {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: 0;
+		width: var(--hw-toc-w);
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hw-toc-sticky {
+		position: sticky;
+		top: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		pointer-events: none;
+	}
+
+	body.admin-bar .hw-toc-sticky {
+		top: calc(1.5rem + 32px);
+	}
+
+	.hw-toc-card {
+		pointer-events: auto;
+		transform-origin: top right;
+		/* Opening: wait briefly while .hw-single-main clears the right lane */
+		transition:
+			opacity 0.24s ease 0.12s,
+			transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+			visibility 0.24s ease 0.12s;
+	}
+
+	.hw-toc-reopen {
+		position: absolute;
+		top: 0;
+		right: 0;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-4px) scale(0.94);
+		/* Hiding reopen pill immediately on open */
+		transition:
+			opacity 0.14s ease 0s,
+			transform 0.16s ease 0s,
+			visibility 0.14s ease 0s,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	:root[data-toc="closed"] .hw-toc-card {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateX(16px) scale(0.96);
+		/* Closing: hide TOC card immediately before article glides to center */
+		transition:
+			opacity 0.16s ease 0s,
+			transform 0.2s ease 0s,
+			visibility 0.16s ease 0s;
+	}
+
+	:root[data-toc="closed"] .hw-toc-reopen {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: translateY(0) scale(1);
+		/* Appear cleanly once TOC card has faded out */
+		transition:
+			opacity 0.22s ease 0.16s,
+			transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+			visibility 0.22s ease 0.16s,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+}
+
+@media (min-width: 1024px) and (max-width: 1179px) {
+	:root[data-toc="closed"] .hw-toc-reopen {
+		position: fixed;
+		top: auto;
+		right: 1.4rem;
+		bottom: 5rem;
+		z-index: 82;
+	}
+}
+
+@media (max-width: 1023px) {
+	.hw-toc-aside {
+		position: static;
+		width: 0;
+		height: 0;
+	}
+
+	.hw-toc-backdrop {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 94;
+		background: rgba(7, 13, 24, 0.36);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.24s ease, visibility 0.24s ease;
+	}
+
+	.hw-toc-aside.is-mobile-open .hw-toc-backdrop {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+	}
+
+	.hw-toc-card {
+		position: fixed;
+		right: 1rem;
+		bottom: 4.85rem;
+		width: min(320px, calc(100vw - 2rem));
+		z-index: 96;
+		background: var(--hw-surface-strong);
+		box-shadow: var(--hw-shadow-lg), inset 0 1px 0 var(--hw-specular);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(14px) scale(0.96);
+		transform-origin: bottom right;
+		transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+	}
+
+	.hw-toc-aside.is-mobile-open .hw-toc-card {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: translateY(0) scale(1);
+	}
+
+	.hw-toc-nav {
+		max-height: min(60vh, 420px);
+	}
+
+	.hw-toc-reopen {
+		position: fixed;
+		right: 1.4rem;
+		bottom: 5rem;
+		z-index: 82;
+	}
+}
+
 .hw-article-header,
 .hw-article-sheet,
 .hw-post-nav,
@@ -1167,6 +1539,26 @@ body {
 	font-size: 1.045rem;
 	line-height: 1.9;
 	color: var(--hw-text);
+}
+
+.hw-article-content h1,
+.hw-article-content h2,
+.hw-article-content h3 {
+	scroll-margin-top: 2.25rem;
+}
+
+body.admin-bar .hw-article-content h1,
+body.admin-bar .hw-article-content h2,
+body.admin-bar .hw-article-content h3 {
+	scroll-margin-top: 4.25rem;
+}
+
+.hw-article-content h1 {
+	margin-top: 2.5rem;
+	margin-bottom: 1rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--hw-border);
+	font-size: 1.72rem;
 }
 
 .hw-article-content h2 {
@@ -1859,12 +2251,22 @@ body {
 		right: 1rem;
 		bottom: 1rem;
 	}
+
+	.hw-toc-reopen {
+		right: 1rem;
+		bottom: 4.5rem;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.hw-aurora,
 	.hw-season-dot {
 		animation: none !important;
+	}
+	:root.hw-toc-animated .hw-single-main,
+	.hw-toc-card,
+	.hw-toc-reopen {
+		transition: none !important;
 	}
 	html {
 		scroll-behavior: auto;

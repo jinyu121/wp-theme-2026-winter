@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HW_WINTER_VERSION', '1.0.25' );
+define( 'HW_WINTER_VERSION', '1.0.26' );
 
 /**
  * Early anti-FOUC script in <head> so system Light/Dark mode (or saved manual preference)
@@ -32,6 +32,8 @@ function hw_winter_head_theme_script() {
 			}
 			var snow = localStorage.getItem('hw-snow');
 			root.dataset.snow = (snow === 'off') ? 'off' : 'on';
+			var toc = localStorage.getItem('hw-toc');
+			root.dataset.toc = (toc === 'closed') ? 'closed' : 'open';
 		} catch (e) {}
 	})();
 	</script>
@@ -156,6 +158,17 @@ function hw_winter_register_blocks_and_patterns() {
 			'title'           => '冬日节气徽章',
 			'category'        => 'theme',
 			'render_callback' => 'hw_winter_render_season_badge_block',
+		)
+	);
+
+	// 4. Dynamic Block: Article Table of Contents (H1-H3 when > 3 headings)
+	register_block_type(
+		'haoyu-winter/article-toc',
+		array(
+			'api_version'     => 3,
+			'title'           => '冬日文章目录（三级标题）',
+			'category'        => 'theme',
+			'render_callback' => 'hw_winter_render_article_toc_block',
 		)
 	);
 
@@ -415,3 +428,213 @@ function hw_winter_customize_comment_fields( $fields ) {
 	return $fields;
 }
 add_filter( 'comment_form_fields', 'hw_winter_customize_comment_fields', 20 );
+
+/**
+ * Extract h1-h3 headings from HTML and inject deterministic IDs on headings lacking one.
+ *
+ * @param string $html Rendered HTML fragment.
+ * @return array{html: string, headings: array<int, array{id: string, level: int, text: string}>}
+ */
+function hw_winter_process_headings_html( $html ) {
+	$headings = array();
+	$used_ids = array();
+	$seq      = 0;
+
+	$updated = preg_replace_callback(
+		'/<h([1-3])(\b[^>]*)>(.*?)<\/h\1>/is',
+		function ( $matches ) use ( &$headings, &$used_ids, &$seq ) {
+			$level = (int) $matches[1];
+			$attrs = $matches[2];
+			$inner = $matches[3];
+			$text  = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $inner ), ENT_QUOTES, 'UTF-8' ) ) );
+
+			if ( '' === $text ) {
+				return $matches[0];
+			}
+
+			$seq++;
+			$id = '';
+			if ( preg_match( '/\bid\s*=\s*(["\'])(.*?)\1/i', $attrs, $id_match ) ) {
+				$id = trim( $id_match[2] );
+			}
+
+			if ( '' === $id ) {
+				$base_id = 'hw-toc-' . $seq;
+				$id      = $base_id;
+				$suffix  = 2;
+				while ( isset( $used_ids[ $id ] ) ) {
+					$id = $base_id . '-' . $suffix;
+					$suffix++;
+				}
+				$used_ids[ $id ] = true;
+				$attrs          .= ' id="' . esc_attr( $id ) . '"';
+			} else {
+				$used_ids[ $id ] = true;
+			}
+
+			$headings[] = array(
+				'id'    => $id,
+				'level' => $level,
+				'text'  => $text,
+			);
+
+			return '<h' . $level . $attrs . '>' . $inner . '</h' . $level . '>';
+		},
+		$html
+	);
+
+	return array(
+		'html'     => is_string( $updated ) ? $updated : $html,
+		'headings' => $headings,
+	);
+}
+
+/**
+ * Get the current post page's h1-h3 headings (cached per post & page number).
+ *
+ * @param WP_Post|null $post Optional post object.
+ * @return array<int, array{id: string, level: int, text: string}>
+ */
+function hw_winter_get_post_toc_items( $post = null ) {
+	static $cache = array();
+
+	if ( ! $post ) {
+		$post = get_post();
+	}
+	if ( ! ( $post instanceof WP_Post ) || 'post' !== $post->post_type ) {
+		return array();
+	}
+
+	global $pages, $page;
+	$current_page = ( is_singular( 'post' ) && ! empty( $page ) ) ? max( 1, (int) $page ) : 1;
+	$cache_key    = $post->ID . ':' . $current_page;
+
+	if ( isset( $cache[ $cache_key ] ) ) {
+		return $cache[ $cache_key ];
+	}
+
+	$raw_content = $post->post_content;
+	if ( is_singular( 'post' ) && is_array( $pages ) && isset( $pages[ $current_page - 1 ] ) && get_queried_object_id() === (int) $post->ID ) {
+		$raw_content = $pages[ $current_page - 1 ];
+	}
+
+	$rendered            = function_exists( 'do_blocks' ) ? do_blocks( $raw_content ) : $raw_content;
+	$processed           = hw_winter_process_headings_html( $rendered );
+	$cache[ $cache_key ] = $processed['headings'];
+
+	return $cache[ $cache_key ];
+}
+
+/**
+ * Whether the current single post should display the TOC (> 3 h1/h2/h3 headings).
+ */
+function hw_winter_post_has_toc( $post = null ) {
+	return count( hw_winter_get_post_toc_items( $post ) ) > 3;
+}
+
+/**
+ * Add body class when a single post qualifies for the TOC so initial paint has zero layout shift.
+ */
+function hw_winter_toc_body_class( $classes ) {
+	if ( is_singular( 'post' ) ) {
+		$post = get_queried_object();
+		if ( $post instanceof WP_Post && hw_winter_post_has_toc( $post ) ) {
+			$classes[] = 'hw-has-toc';
+		}
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'hw_winter_toc_body_class' );
+
+/**
+ * Inject matching heading IDs into single post content (before third-party content appendages).
+ */
+function hw_winter_inject_heading_ids( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	if ( ! hw_winter_post_has_toc() ) {
+		return $content;
+	}
+
+	$processed = hw_winter_process_headings_html( $content );
+	return $processed['html'];
+}
+add_filter( 'the_content', 'hw_winter_inject_heading_ids', 15 );
+
+/**
+ * Render callback for haoyu-winter/article-toc.
+ */
+function hw_winter_render_article_toc_block() {
+	if ( ! is_singular( 'post' ) ) {
+		return '';
+	}
+
+	$items = hw_winter_get_post_toc_items();
+	if ( count( $items ) <= 3 ) {
+		return '';
+	}
+
+	$min_level = 3;
+	foreach ( $items as $item ) {
+		if ( $item['level'] < $min_level ) {
+			$min_level = $item['level'];
+		}
+	}
+
+	ob_start();
+	?>
+	<aside class="hw-toc-aside" id="hw-toc-aside" aria-label="文章目录">
+		<div class="hw-toc-backdrop" id="hw-toc-backdrop" aria-hidden="true"></div>
+		<div class="hw-toc-sticky">
+			<div class="hw-toc-card" id="hw-toc-card">
+				<div class="hw-toc-header">
+					<div class="hw-toc-title">
+						<svg class="hw-toc-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="8" y1="6" x2="21" y2="6"></line>
+							<line x1="8" y1="12" x2="21" y2="12"></line>
+							<line x1="8" y1="18" x2="21" y2="18"></line>
+							<line x1="3" y1="6" x2="3.01" y2="6"></line>
+							<line x1="3" y1="12" x2="3.01" y2="12"></line>
+							<line x1="3" y1="18" x2="3.01" y2="18"></line>
+						</svg>
+						<span>文章目录</span>
+					</div>
+					<button type="button" class="hw-toc-close" id="hw-toc-close" aria-controls="hw-toc-card" aria-expanded="true" title="关闭目录并居中正文">
+						<span>关闭目录</span>
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+					</button>
+				</div>
+				<nav class="hw-toc-nav" aria-label="章节导航">
+					<ol class="hw-toc-list">
+						<?php foreach ( $items as $index => $item ) : ?>
+							<?php $depth = max( 0, min( 2, $item['level'] - $min_level ) ); ?>
+							<li class="hw-toc-item hw-toc-depth-<?php echo (int) $depth; ?>">
+								<a class="hw-toc-link<?php echo 0 === $index ? ' is-active' : ''; ?>" href="#<?php echo esc_attr( $item['id'] ); ?>" data-toc-id="<?php echo esc_attr( $item['id'] ); ?>">
+									<?php echo esc_html( $item['text'] ); ?>
+								</a>
+							</li>
+						<?php endforeach; ?>
+					</ol>
+				</nav>
+			</div>
+
+			<button type="button" class="hw-toc-reopen" id="hw-toc-reopen" aria-controls="hw-toc-card" aria-expanded="false" title="展开文章目录">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<line x1="8" y1="6" x2="21" y2="6"></line>
+					<line x1="8" y1="12" x2="21" y2="12"></line>
+					<line x1="8" y1="18" x2="21" y2="18"></line>
+					<line x1="3" y1="6" x2="3.01" y2="6"></line>
+					<line x1="3" y1="12" x2="3.01" y2="12"></line>
+					<line x1="3" y1="18" x2="3.01" y2="18"></line>
+				</svg>
+				<span>文章目录</span>
+			</button>
+		</div>
+	</aside>
+	<?php
+	return ob_get_clean();
+}
